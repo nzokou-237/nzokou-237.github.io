@@ -1,3 +1,4 @@
+# Les outils (« actions ») sont figés sur une version précise (empreinte SHA) : un outil piraté ne peut pas s'inviter.
 # Publie le site déjà construit (site.zip) sur GitHub Pages.
 # Se lance à chaque envoi sur main, ou à la main depuis l'onglet « Actions ».
 name: Publier le site
@@ -23,12 +24,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       # On décompresse le site construit dans le dossier _site
       - run: mkdir _site && unzip -q site.zip -d _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: _site
       - id: deploiement
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
