@@ -1,0 +1,27 @@
+# Empêche la mise en pause du projet Supabase gratuit (pause après une semaine sans activité).
+# Une fois par jour, on envoie UNE petite requête à l'API du projet. Aucune action externe n'est utilisée
+# (seulement « curl »), donc rien à figer par empreinte SHA.
+# L'adresse et la clé ci-dessous sont PUBLIQUES (les mêmes que dans le site). Jamais la clé secrète ici.
+name: Garder Supabase éveillé
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # tous les jours à 06 h 17 (UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Requête à l'API (un refus 401 est NORMAL : la table n'est pas lisible sans connexion)
+        env:
+          URL: https://bahcoiirbudcjvjhrdvk.supabase.co
+          CLE: sb_publishable_KfQsK1K66r8-B_SXELZxng_8M9LOCje
+        run: |
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+            --header "apikey: $CLE" "$URL/rest/v1/progressions?select=id&limit=1")
+          echo "Réponse de Supabase : $code"
+          # 200 ou 401 = le projet répond. Autre chose (ex. 5xx, ou 0 si injoignable) = on échoue, pour être prévenu par GitHub.
+          if [ "$code" != "200" ] && [ "$code" != "401" ]; then exit 1; fi
